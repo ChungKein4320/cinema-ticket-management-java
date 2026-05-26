@@ -1,0 +1,33 @@
+# Java compiled files
+bin/
+target/
+out/
+*.class
+
+# Eclipse
+.metadata/
+.settings/
+.classpath
+.project
+
+# IntelliJ
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Generated PDFs / outputs
+IN/
+*.pdf
+
+# Local config / secrets
+*.properties
+.env
