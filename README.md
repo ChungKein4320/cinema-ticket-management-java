@@ -97,6 +97,8 @@ cinema-ticket-management-java/
 ├── .gitignore
 ├── data/
 │   └── ALL.sql
+├── docs/
+│   └── screenshots/
 ├── lib/
 │   ├── commons-7.2.5.jar
 │   ├── font-asian-7.2.5.jar
@@ -298,31 +300,29 @@ The application opens the welcome screen. Click login and use one of the demo ac
 
 ## Screenshots
 
-Screenshots can be added under:
+### Login Screen
 
-```text
-docs/screenshots/
-```
-
-Suggested screenshots:
-
-```text
-login_screen.png
-movie_management.png
-ticket_selling.png
-seat_selection.png
-ticket_pdf.png
-statistics.png
-```
-
-Then reference them here:
-
-```md
 ![Login Screen](docs/screenshots/login_screen.png)
+
+### Movie Management
+
 ![Movie Management](docs/screenshots/movie_management.png)
+
+### Ticket Selling
+
 ![Ticket Selling](docs/screenshots/ticket_selling.png)
+
+### Seat Selection
+
+![Seat Selection](docs/screenshots/seat_selection.png)
+
+### Ticket Output
+
+![Ticket Output](docs/screenshots/ticket_pdf.png)
+
+### Statistics
+
 ![Statistics](docs/screenshots/statistics.png)
-```
 
 ## GitHub Notes
 
