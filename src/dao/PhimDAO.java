@@ -7,17 +7,29 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
+import connectDB.ConnectionProvider;
 import connectDB.ConnectDB;
 import entity.Phim;
 
 public class PhimDAO {
 
+    private final ConnectionProvider connectionProvider;
+
+    public PhimDAO() {
+        this(ConnectDB::openConnection);
+    }
+
+    PhimDAO(ConnectionProvider connectionProvider) {
+        this.connectionProvider = Objects.requireNonNull(connectionProvider);
+    }
+
     public List<Phim> getAllPhim() {
         ArrayList<Phim> ds = new ArrayList<>();
         String sql = "SELECT * FROM Phim";
 
-        try (Connection con = ConnectDB.openConnection();
+        try (Connection con = connectionProvider.openConnection();
              Statement st = con.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
@@ -33,7 +45,7 @@ public class PhimDAO {
     public boolean themPhim(Phim phim) {
         String sql = "INSERT INTO Phim VALUES(?,?,?,?,?,?)";
 
-        try (Connection con = ConnectDB.openConnection();
+        try (Connection con = connectionProvider.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, phim.getMaPhim());
             ps.setString(2, phim.getTenPhim());
@@ -51,7 +63,7 @@ public class PhimDAO {
     public boolean xoaPhim(String ma) {
         String sql = "DELETE FROM Phim WHERE maPhim=?";
 
-        try (Connection con = ConnectDB.openConnection();
+        try (Connection con = connectionProvider.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, ma);
             return ps.executeUpdate() > 0;
@@ -64,7 +76,7 @@ public class PhimDAO {
     public boolean suaPhim(Phim p) {
         String sql = "UPDATE Phim SET tenPhim=?, thoiLuong=?, theLoai=?, gioiHanTuoi=?, ngonNgu=? WHERE maPhim=?";
 
-        try (Connection con = ConnectDB.openConnection();
+        try (Connection con = connectionProvider.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, p.getTenPhim());
             ps.setInt(2, p.getThoiLuong());
@@ -82,7 +94,7 @@ public class PhimDAO {
     public Phim timPhim(String ma) {
         String sql = "SELECT * FROM Phim WHERE maPhim=?";
 
-        try (Connection con = ConnectDB.openConnection();
+        try (Connection con = connectionProvider.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, ma);
             try (ResultSet rs = ps.executeQuery()) {
@@ -101,7 +113,7 @@ public class PhimDAO {
             WHERE LOWER(LTRIM(RTRIM(tenPhim))) = LOWER(LTRIM(RTRIM(?)))
             """;
 
-        try (Connection con = ConnectDB.openConnection();
+        try (Connection con = connectionProvider.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, tenPhim);
             try (ResultSet rs = ps.executeQuery()) {
