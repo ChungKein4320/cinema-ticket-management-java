@@ -14,14 +14,11 @@ public class NhanVienDAO {
     // ================== LẤY TOÀN BỘ ==================
     public List<NhanVien> getAllNhanVien() {
         List<NhanVien> ds = new ArrayList<NhanVien>();
-        Connection con = ConnectDB.getConnection();
-        PreparedStatement ps = null;
-        ResultSet rs = null;
+        String sql = "SELECT * FROM NhanVien";
 
-        try {
-            String sql = "SELECT * FROM NhanVien";
-            ps = con.prepareStatement(sql);
-            rs = ps.executeQuery();
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 String ma = rs.getString("maNhanVien");
@@ -43,13 +40,6 @@ public class NhanVienDAO {
 
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
-            try {
-                if (rs != null) rs.close();
-                if (ps != null) ps.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
         }
 
         return ds;
@@ -57,12 +47,10 @@ public class NhanVienDAO {
 
     // ================== THÊM ==================
     public boolean themNhanVien(NhanVien nv) {
-        PreparedStatement ps = null;
-        try {
-            Connection con = ConnectDB.getConnection();
+        String sql = "INSERT INTO NhanVien(maNhanVien, hoTen, soDienThoai, gioiTinh, email, chucVu, diaChi, trangThai) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-            String sql = "INSERT INTO NhanVien(maNhanVien, hoTen, soDienThoai, gioiTinh, email, chucVu, diaChi, trangThai) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-            ps = con.prepareStatement(sql);
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, nv.getMaNhanVien());
             ps.setString(2, nv.getHoTen());
@@ -77,12 +65,6 @@ public class NhanVienDAO {
 
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
-            try {
-                if (ps != null) ps.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
         }
 
         return false;
@@ -90,24 +72,16 @@ public class NhanVienDAO {
 
     // ================== XÓA ==================
     public boolean xoaNhanVien(String maNV) {
-        PreparedStatement ps = null;
-        try {
-            Connection con = ConnectDB.getConnection();
+        String sql = "DELETE FROM NhanVien WHERE maNhanVien=?";
 
-            String sql = "DELETE FROM NhanVien WHERE maNhanVien=?";
-            ps = con.prepareStatement(sql);
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
             ps.setString(1, maNV);
-
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
-            try {
-                if (ps != null) ps.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
         }
 
         return false;
@@ -115,12 +89,10 @@ public class NhanVienDAO {
 
     // ================== SỬA ==================
     public boolean suaNhanVien(NhanVien nv) {
-        PreparedStatement ps = null;
-        try {
-            Connection con = ConnectDB.getConnection();
+        String sql = "UPDATE NhanVien SET hoTen=?, soDienThoai=?, gioiTinh=?, email=?, chucVu=?, diaChi=?, trangThai=? WHERE maNhanVien=?";
 
-            String sql = "UPDATE NhanVien SET hoTen=?, soDienThoai=?, gioiTinh=?, email=?, chucVu=?, diaChi=?, trangThai=? WHERE maNhanVien=?";
-            ps = con.prepareStatement(sql);
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, nv.getHoTen());
             ps.setString(2, nv.getSoDienThoai());
@@ -135,12 +107,6 @@ public class NhanVienDAO {
 
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
-            try {
-                if (ps != null) ps.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
         }
 
         return false;
@@ -148,40 +114,30 @@ public class NhanVienDAO {
 
     // ================== TÌM THEO MÃ ==================
     public NhanVien timNhanVien(String maNV) {
-        PreparedStatement ps = null;
-        ResultSet rs = null;
+        String sql = "SELECT * FROM NhanVien WHERE maNhanVien=?";
 
-        try {
-            Connection con = ConnectDB.getConnection();
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-            String sql = "SELECT * FROM NhanVien WHERE maNhanVien=?";
-            ps = con.prepareStatement(sql);
             ps.setString(1, maNV);
 
-            rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return new NhanVien(
-                        rs.getString("maNhanVien"),
-                        rs.getString("hoTen"),
-                        rs.getString("soDienThoai"),
-                        rs.getBoolean("gioiTinh"),
-                        rs.getString("email"),
-                        rs.getString("chucVu"),
-                        rs.getString("diaChi"),
-                        rs.getString("trangThai")
-                );
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new NhanVien(
+                            rs.getString("maNhanVien"),
+                            rs.getString("hoTen"),
+                            rs.getString("soDienThoai"),
+                            rs.getBoolean("gioiTinh"),
+                            rs.getString("email"),
+                            rs.getString("chucVu"),
+                            rs.getString("diaChi"),
+                            rs.getString("trangThai")
+                    );
+                }
             }
 
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
-            try {
-                if (rs != null) rs.close();
-                if (ps != null) ps.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
         }
 
         return null;
@@ -189,28 +145,19 @@ public class NhanVienDAO {
 
     // ================== CHECK TRÙNG ==================
     public boolean existsMaNV(String ma) {
-        PreparedStatement ps = null;
-        ResultSet rs = null;
+        String sql = "SELECT 1 FROM NhanVien WHERE maNhanVien=?";
 
-        try {
-            Connection con = ConnectDB.getConnection();
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-            String sql = "SELECT 1 FROM NhanVien WHERE maNhanVien=?";
-            ps = con.prepareStatement(sql);
             ps.setString(1, ma);
 
-            rs = ps.executeQuery();
-            return rs.next();
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
 
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
-            try {
-                if (rs != null) rs.close();
-                if (ps != null) ps.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
         }
 
         return false;
