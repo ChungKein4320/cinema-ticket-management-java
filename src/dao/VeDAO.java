@@ -77,9 +77,8 @@ public class VeDAO {
 
         sql.append(" ORDER BY v.ngayDat DESC");
 
-        try {
-            Connection con = ConnectDB.getConnection();
-            PreparedStatement ps = con.prepareStatement(sql.toString());
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql.toString())) {
 
             int idx = 1;
             if (locNgay) ps.setString(idx++, ngayDat);
@@ -91,8 +90,6 @@ public class VeDAO {
                     ds.add(mapVe(rs));
                 }
             }
-
-            ps.close();
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -114,17 +111,14 @@ public class VeDAO {
             ORDER BY ngay DESC
         """;
 
-        try {
-            Connection con = ConnectDB.getConnection();
-            PreparedStatement ps = con.prepareStatement(sql);
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     ds.add(rs.getString("ngay"));
                 }
             }
-
-            ps.close();
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -148,17 +142,14 @@ public class VeDAO {
             ORDER BY p.tenPhim
         """;
 
-        try {
-            Connection con = ConnectDB.getConnection();
-            PreparedStatement ps = con.prepareStatement(sql);
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     ds.add(rs.getString("tenPhim"));
                 }
             }
-
-            ps.close();
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -176,17 +167,14 @@ public class VeDAO {
 
         String sql = "SELECT DISTINCT maSuat FROM Ve ORDER BY maSuat";
 
-        try {
-            Connection con = ConnectDB.getConnection();
-            PreparedStatement ps = con.prepareStatement(sql);
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     ds.add(rs.getString("maSuat"));
                 }
             }
-
-            ps.close();
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -205,9 +193,8 @@ public class VeDAO {
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """;
 
-        try {
-            Connection con = ConnectDB.getConnection();
-            PreparedStatement ps = con.prepareStatement(sql);
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, ve.getMaVe());
             ps.setDouble(2, ve.getGiaVe());
@@ -217,9 +204,7 @@ public class VeDAO {
             ps.setString(6, ve.getGhe().getMaGhe());
             ps.setString(7, ve.getSuatChieu().getMaSuat());
 
-            boolean ok = ps.executeUpdate() > 0;
-            ps.close();
-            return ok;
+            return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -232,57 +217,59 @@ public class VeDAO {
     // XÓA VÉ + TRẢ GHẾ VỀ TRỐNG
     // =========================
     public boolean xoaVe(String maVe) {
-
-        Connection con = ConnectDB.getConnection();
-
-        try {
+        try (Connection con = ConnectDB.openConnection()) {
             con.setAutoCommit(false);
 
-            String maGhe  = null;
-            String maSuat = null;
+            try {
+                String maGhe  = null;
+                String maSuat = null;
 
-            // Bước 1: Lấy maGhe, maSuat
-            try (PreparedStatement ps = con.prepareStatement(
-                    "SELECT maGhe, maSuat FROM Ve WHERE maVe = ?")) {
+                // Bước 1: Lấy maGhe, maSuat
+                try (PreparedStatement ps = con.prepareStatement(
+                        "SELECT maGhe, maSuat FROM Ve WHERE maVe = ?")) {
 
-                ps.setString(1, maVe);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        maGhe  = rs.getString("maGhe");
-                        maSuat = rs.getString("maSuat");
+                    ps.setString(1, maVe);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            maGhe  = rs.getString("maGhe");
+                            maSuat = rs.getString("maSuat");
+                        }
                     }
                 }
+
+                if (maGhe == null) {
+                    con.rollback();
+                    return false;
+                }
+
+                // Bước 2: Trả ghế
+                try (PreparedStatement ps = con.prepareStatement(
+                        "UPDATE Ghe SET trangThai = 0 WHERE maGhe = ? AND maSuat = ?")) {
+                    ps.setString(1, maGhe);
+                    ps.setString(2, maSuat);
+                    ps.executeUpdate();
+                }
+
+                // Bước 3: Xóa vé
+                try (PreparedStatement ps = con.prepareStatement(
+                        "DELETE FROM Ve WHERE maVe = ?")) {
+                    ps.setString(1, maVe);
+                    ps.executeUpdate();
+                }
+
+                con.commit();
+                return true;
+
+            } catch (Exception e) {
+                try {
+                    con.rollback();
+                } catch (Exception rollbackError) {
+                    rollbackError.printStackTrace();
+                }
+                e.printStackTrace();
             }
-
-            if (maGhe == null) {
-                con.rollback();
-                return false;
-            }
-
-            // Bước 2: Trả ghế
-            try (PreparedStatement ps = con.prepareStatement(
-                    "UPDATE Ghe SET trangThai = 0 WHERE maGhe = ? AND maSuat = ?")) {
-                ps.setString(1, maGhe);
-                ps.setString(2, maSuat);
-                ps.executeUpdate();
-            }
-
-            // Bước 3: Xóa vé
-            try (PreparedStatement ps = con.prepareStatement(
-                    "DELETE FROM Ve WHERE maVe = ?")) {
-                ps.setString(1, maVe);
-                ps.executeUpdate();
-            }
-
-            con.commit();
-            return true;
-
         } catch (Exception e) {
             e.printStackTrace();
-            try { con.rollback(); } catch (Exception ex) { ex.printStackTrace(); }
-
-        } finally {
-            try { con.setAutoCommit(true); } catch (Exception e) { e.printStackTrace(); }
         }
 
         return false;
@@ -309,9 +296,8 @@ public class VeDAO {
                 WHERE v.maVe = ?
                 """;
 
-        try {
-            Connection con = ConnectDB.getConnection();
-            PreparedStatement ps = con.prepareStatement(sql);
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, maVe);
 
             try (ResultSet rs = ps.executeQuery()) {
@@ -340,12 +326,9 @@ public class VeDAO {
                     ve.setSuatChieu(sc);
                     ve.setGhe(new Ghe(rs.getString("maGhe")));
 
-                    ps.close();
                     return ve;
                 }
             }
-
-            ps.close();
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -363,9 +346,8 @@ public class VeDAO {
 
         String sql = "SELECT maGhe FROM Ve WHERE maSuat = ? AND trangThai = N'DA_DAT'";
 
-        try {
-            Connection con = ConnectDB.getConnection();
-            PreparedStatement ps = con.prepareStatement(sql);
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, maSuat);
 
             try (ResultSet rs = ps.executeQuery()) {
@@ -373,8 +355,6 @@ public class VeDAO {
                     ds.add(rs.getString("maGhe").trim());
                 }
             }
-
-            ps.close();
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -390,20 +370,16 @@ public class VeDAO {
 
         String sql = "SELECT TOP 1 maVe FROM Ve ORDER BY maVe DESC";
 
-        try {
-            Connection con = ConnectDB.getConnection();
-            PreparedStatement ps = con.prepareStatement(sql);
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     String maCu = rs.getString("maVe");
                     int so = Integer.parseInt(maCu.substring(2)) + 1;
-                    ps.close();
                     return String.format("VE%03d", so);
                 }
             }
-
-            ps.close();
 
         } catch (Exception e) {
             e.printStackTrace();
