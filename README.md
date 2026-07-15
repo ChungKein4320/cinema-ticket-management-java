@@ -94,21 +94,20 @@ Maven
 
 ```text
 cinema-ticket-management-java/
+├── .mvn/
+│   └── wrapper/
+│       └── maven-wrapper.properties
+├── config/
+│   └── db.properties.example
 ├── README.md
 ├── .gitignore
 ├── data/
 │   └── ALL.sql
 ├── docs/
 │   └── screenshots/
-├── lib/
-│   ├── commons-7.2.5.jar
-│   ├── font-asian-7.2.5.jar
-│   ├── io-7.2.5.jar
-│   ├── kernel-7.2.5.jar
-│   ├── layout-7.2.5.jar
-│   ├── slf4j-api-1.7.36.jar
-│   ├── slf4j-simple-1.7.36.jar
-│   └── sqljdbc42.jar
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
 └── src/
     ├── IMG/
     ├── connectDB/
@@ -193,7 +192,7 @@ You can instead provide `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` as environmen
 
 ## How to Run
 
-Maven is the preferred build path. This checkpoint keeps the legacy Eclipse metadata and `lib/` directory temporarily so the Maven migration can be verified before those files are removed.
+Maven Wrapper is the preferred build path. Dependencies are resolved from Maven Central and third-party JAR files are not committed to the repository.
 
 ### Build with Maven
 
@@ -201,21 +200,20 @@ Requirements:
 
 ```text
 JDK 21 or newer
-Apache Maven 3.9 or newer
 ```
 
 From the repository root:
 
 ```powershell
-mvn clean compile
+.\mvnw.cmd clean compile
 ```
 
-The `pom.xml` maps the existing `src/` directory as the Maven source root and resolves iText, Microsoft SQL Server JDBC, and SLF4J from Maven Central.
+On macOS or Linux, use `./mvnw clean compile`. The wrapper downloads the pinned Maven version when needed. The `pom.xml` maps the existing `src/` directory as the Maven source root and resolves iText, Microsoft SQL Server JDBC, and SLF4J from Maven Central.
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/cinema-ticket-management-java.git
+git clone https://github.com/ChungKein4320/cinema-ticket-management-java.git
 cd cinema-ticket-management-java
 ```
 
@@ -258,12 +256,12 @@ Eclipse IDE for Java Developers
 Steps:
 
 ```text
-File -> Import -> Existing Projects into Workspace
+File -> Import -> Existing Maven Projects
 Select project root folder
 Finish
 ```
 
-If needed, add all `.jar` files in `lib/` to the Java Build Path.
+Eclipse Maven integration reads dependencies from `pom.xml`; no manual Java Build Path configuration is required.
 
 ### 5. Run the application
 
