@@ -7,6 +7,7 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Image;
+import java.sql.Connection;
 import java.sql.SQLException;
 
 import javax.swing.Box;
@@ -38,8 +39,9 @@ public class MainFrame extends JFrame {
     Color HEADER_BG = new Color(255, 224, 130); // light yellow (#FFE082)
 
     public MainFrame() throws SQLException {
-    	ConnectDB.getConnection();
-		System.out.println("Connected !!!");
+        try (Connection ignored = ConnectDB.openConnection()) {
+            System.out.println("Connected !!!");
+        }
         setTitle("Thinking Cinema");
         setSize(1200, 750);
         setLocationRelativeTo(null);
@@ -95,8 +97,6 @@ public class MainFrame extends JFrame {
     
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-
-            ConnectDB.getInstance().connect();
 
             try {
                 new MainFrame().setVisible(true);

@@ -10,27 +10,12 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-public class ConnectDB {
+public final class ConnectDB {
 
     private static final String DEFAULT_CONFIG_PATH = "config/db.properties";
     private static final String CONFIG_PATH_PROPERTY = "cinema.db.config";
 
-    private static Connection con = null;
-    private static final ConnectDB INSTANCE = new ConnectDB();
-
-    public static ConnectDB getInstance() {
-        return INSTANCE;
-    }
-
-    public static Connection getConnection() {
-        try {
-            if (con == null || con.isClosed()) {
-                getInstance().connect();
-            }
-            return con;
-        } catch (SQLException e) {
-            throw new IllegalStateException("Could not inspect the database connection", e);
-        }
+    private ConnectDB() {
     }
 
     public static Connection openConnection() throws SQLException {
@@ -48,20 +33,6 @@ public class ConnectDB {
         }
 
         return DriverManager.getConnection(url, user, password);
-    }
-
-    public synchronized void connect() {
-        try {
-            if (con != null && !con.isClosed()) {
-                return;
-            }
-
-            con = openConnection();
-        } catch (SQLException e) {
-            throw new IllegalStateException(
-                "Database connection failed. Check the local URL and credentials.", e
-            );
-        }
     }
 
     private static Properties loadLocalProperties() {
@@ -104,18 +75,4 @@ public class ConnectDB {
         return value.trim();
     }
 
-    public synchronized void disconnect() {
-        if (con == null) {
-            return;
-        }
-
-        try {
-            if (!con.isClosed()) {
-                con.close();
-            }
-            con = null;
-        } catch (SQLException e) {
-            throw new IllegalStateException("Could not close the database connection", e);
-        }
-    }
 }
