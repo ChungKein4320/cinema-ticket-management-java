@@ -9,10 +9,22 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
+import connectDB.ConnectionProvider;
 import connectDB.ConnectDB;
 
 public class ThongKeDAO {
+
+    private final ConnectionProvider connectionProvider;
+
+    public ThongKeDAO() {
+        this(ConnectDB::openConnection);
+    }
+
+    ThongKeDAO(ConnectionProvider connectionProvider) {
+        this.connectionProvider = Objects.requireNonNull(connectionProvider);
+    }
 
     public Map<String, Object> getTongQuan(Date tuNgay, Date denNgay) {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -45,7 +57,7 @@ public class ThongKeDAO {
             WHERE sc.ngayChieu BETWEEN ? AND ?
             """;
 
-        try (Connection con = ConnectDB.openConnection()) {
+        try (Connection con = connectionProvider.openConnection()) {
             try (PreparedStatement ps = con.prepareStatement(sqlVe)) {
                 ps.setDate(1, tuNgay);
                 ps.setDate(2, denNgay);
@@ -101,7 +113,7 @@ public class ThongKeDAO {
             GROUP BY ngayDat
             ORDER BY ngayDat
             """;
-        try (Connection con = ConnectDB.openConnection();
+        try (Connection con = connectionProvider.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setDate(1, tuNgay);
             ps.setDate(2, denNgay);
@@ -146,7 +158,7 @@ public class ThongKeDAO {
             GROUP BY p.maPhim, p.tenPhim, p.theLoai
             ORDER BY doanhThu DESC
             """;
-        try (Connection con = ConnectDB.openConnection();
+        try (Connection con = connectionProvider.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setDate(1, tuNgay);
             ps.setDate(2, denNgay);
@@ -184,7 +196,7 @@ public class ThongKeDAO {
             GROUP BY nv.maNhanVien, nv.hoTen, nv.chucVu
             ORDER BY doanhThu DESC
             """;
-        try (Connection con = ConnectDB.openConnection();
+        try (Connection con = connectionProvider.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setDate(1, tuNgay);
             ps.setDate(2, denNgay);
@@ -226,7 +238,7 @@ public class ThongKeDAO {
             GROUP BY sc.maSuat, p.tenPhim, sc.ngayChieu
             ORDER BY tyLe DESC, sc.ngayChieu
             """;
-        try (Connection con = ConnectDB.openConnection();
+        try (Connection con = connectionProvider.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setDate(1, tuNgay);
             ps.setDate(2, denNgay);
