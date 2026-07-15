@@ -1,214 +1,88 @@
 # Cinema Ticket Management System
 
-A Java Swing desktop application for managing ticket sales at a cinema.
+A staff-side Java Swing application for cinema ticket sales and operations. The
+system covers movie and showtime management, employee records, seat selection,
+ticket sales, PDF ticket output, and revenue/statistics views backed by SQL
+Server.
 
-This was a 4-member Java course project. The system is designed for cinema staff, not for customers. It supports movie management, showtime management, employee management, seat/ticket selling, ticket printing, ticket history, and basic revenue/statistics features.
-
-## Project Context
-
-Course project topic:
-
-```text
-Quản lý bán vé tại 1 rạp chiếu phim
-```
-
-The assignment required a staff-side management application with CRUD operations, search, invoice/ticket creation, basic statistics, database design, class diagram, implementation screenshots, and Java coding convention.
+This repository is a four-member university course project. It demonstrates a
+desktop GUI integrated with a relational database through JDBC and the DAO
+pattern; it is not presented as a production cinema platform.
 
 ## My Contributions
 
-This was a group project. My main contributions were:
+My primary implementation responsibilities were:
 
-```text
-- Phim.java
-- PhimDAO.java
-- ThongKeDAO.java
-- FormPhim.java
-- FormThongKe.java
-```
+- `Phim.java` and `PhimDAO.java`: movie data, CRUD, and search.
+- `ThongKeDAO.java`: revenue, ticket-volume, occupancy, movie, and employee
+  statistics queries.
+- `FormPhim.java` and `FormThongKe.java`: movie-management and statistics UI.
 
-I also participated in the project documentation and reviewed the remaining modules to understand the full system workflow.
+I also contributed to the project documentation and reviewed the complete
+application workflow. Ticket selling and PDF output are system features, but
+they are not listed as my primary implementation contributions.
 
-## Features
+## Main Features
 
-### Authentication
+- Staff/admin authentication and role-based navigation.
+- Movie, showtime, and employee CRUD/search workflows.
+- Seat selection, ticket creation, ticket history, and ticket cancellation.
+- PDF ticket/invoice output with iText.
+- Date-range revenue, ticket-volume, occupancy, top-movie, and staff-performance
+  statistics.
 
-- Staff/admin login
-- Role-based menu behavior
+## Engineering Highlights
 
-### Movie Management
-
-- Add movies
-- Update movie information
-- Delete movies
-- Search movies
-- View movie list
-
-### Showtime Management
-
-- Manage movie showtimes
-- Assign movies to rooms and time slots
-- View showtime details
-
-### Employee Management
-
-- Manage employee information
-- Add, update, delete, and search employees
-
-### Ticket Selling
-
-- Select showtime
-- Select seats
-- Create movie tickets
-- Save ticket records to the database
-
-### Ticket List
-
-- View sold tickets
-- Search ticket records
-- Review ticket details
-
-### Ticket Printing
-
-- Generate ticket/invoice PDF output
-
-### Statistics
-
-- Basic cinema statistics
-- Revenue/statistical views
-- Movie-related statistics
+- Maven dependency management with a pinned Maven Wrapper; third-party JARs are
+  not committed.
+- Database credentials loaded from an ignored local properties file or
+  environment variables.
+- One scoped JDBC connection per DAO operation, with `try-with-resources` for
+  connection, statement, and result-set cleanup.
+- Explicit commit/rollback boundaries for multi-step seat and ticket updates.
+- Six H2-backed integration tests for movie CRUD and revenue/statistics logic;
+  tests do not require a local SQL Server instance.
 
 ## Tech Stack
 
-```text
-Java
-Java Swing
-JDBC
-SQL Server
-DAO Pattern
-iText PDF library
-Eclipse IDE
-Maven
-```
+- Java 21 and Java Swing
+- JDBC and SQL Server
+- Maven and Maven Wrapper
+- JUnit 5 and H2 for tests
+- iText 7 for PDF output
 
 ## Project Structure
 
 ```text
 cinema-ticket-management-java/
-├── .mvn/
-│   └── wrapper/
-│       └── maven-wrapper.properties
+├── .mvn/wrapper/                 # pinned Maven Wrapper configuration
 ├── config/
-│   └── db.properties.example
-├── README.md
-├── .gitignore
+│   └── db.properties.example     # safe local configuration template
 ├── data/
-│   └── ALL.sql
-├── docs/
-│   └── screenshots/
+│   └── ALL.sql                   # SQL Server schema and demo data
+├── docs/screenshots/             # application screenshots
+├── src/
+│   ├── connectDB/                # connection configuration/provider
+│   ├── dao/                      # JDBC data-access layer
+│   ├── entity/                   # domain entities
+│   ├── gui/                      # Swing user interface
+│   └── IMG/                      # UI images
+├── tests/dao/                    # H2-backed DAO integration tests
 ├── mvnw
 ├── mvnw.cmd
-├── pom.xml
-└── src/
-    ├── IMG/
-    ├── connectDB/
-    │   └── ConnectDB.java
-    ├── dao/
-    │   ├── GheDAO.java
-    │   ├── NhanVienDAO.java
-    │   ├── PhimDAO.java
-    │   ├── SuatChieuDAO.java
-    │   ├── TaiKhoanDAO.java
-    │   ├── ThongKeDAO.java
-    │   └── VeDAO.java
-    ├── entity/
-    │   ├── Ghe.java
-    │   ├── NhanVien.java
-    │   ├── Phim.java
-    │   ├── Phong.java
-    │   ├── SuatChieu.java
-    │   ├── TaiKhoan.java
-    │   └── Ve.java
-    └── gui/
-        ├── FormDanhSachVe.java
-        ├── FormInVe.java
-        ├── FormNhanVien.java
-        ├── FormPhim.java
-        ├── FormSuatChieu.java
-        ├── FormThongKe.java
-        ├── FormVe.java
-        ├── MainFrame.java
-        ├── Menu.java
-        ├── SeatDialog.java
-        └── SignIn.java
+└── pom.xml
 ```
 
-## Database Setup
+## Prerequisites
 
-The database script is located at:
+- JDK 21 or newer.
+- SQL Server for running the desktop application.
+- SQL Server Management Studio or another SQL client for importing the schema.
 
-```text
-data/ALL.sql
-```
+Maven does not need to be installed globally because the repository includes a
+wrapper.
 
-The script creates the database:
-
-```text
-QuanLyRapPhim
-```
-
-and inserts demo data for accounts, employees, movies, rooms, seats, showtimes, and tickets.
-
-### Demo Accounts
-
-The SQL script includes demo accounts for local testing:
-
-| Username | Password | Role |
-|---|---|---|
-| admin | 123 | admin |
-| nhanvien | 123 | nhanVien |
-
-These accounts are for local demo/testing only.
-
-## Database Connection
-
-The repository contains a safe configuration template:
-
-```text
-config/db.properties.example
-```
-
-Default connection target:
-
-```text
-jdbc:sqlserver://localhost:1433;
-databaseName=QuanLyRapPhim;
-encrypt=true;
-trustServerCertificate=true;
-```
-
-Copy the template to `config/db.properties` and enter credentials for your local SQL Server. The real file is excluded by `.gitignore`.
-
-You can instead provide `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` as environment variables. Environment variables take precedence over the local properties file.
-
-## How to Run
-
-Maven Wrapper is the preferred build path. Dependencies are resolved from Maven Central and third-party JAR files are not committed to the repository.
-
-### Build with Maven
-
-Requirements:
-
-```text
-JDK 21 or newer
-```
-
-From the repository root:
-
-```powershell
-.\mvnw.cmd clean compile
-```
-
-On macOS or Linux, use `./mvnw clean compile`. The wrapper downloads the pinned Maven version when needed. The `pom.xml` maps the existing `src/` directory as the Maven source root and resolves iText, Microsoft SQL Server JDBC, and SLF4J from Maven Central.
+## Quick Start
 
 ### 1. Clone the repository
 
@@ -217,25 +91,30 @@ git clone https://github.com/ChungKein4320/cinema-ticket-management-java.git
 cd cinema-ticket-management-java
 ```
 
-### 2. Set up SQL Server
+### 2. Create the local database
 
-Open SQL Server Management Studio or another SQL Server client and run:
+Run [`data/ALL.sql`](data/ALL.sql) in SQL Server. The script creates the
+`QuanLyRapPhim` database and inserts demonstration data.
 
-```text
-data/ALL.sql
-```
+The seeded login accounts are for local demonstration only:
 
-This creates the `QuanLyRapPhim` database and inserts demo records.
+| Username | Password | Role |
+|---|---|---|
+| `admin` | `123` | admin |
+| `nhanvien` | `123` | staff |
 
-### 3. Configure database connection
+These are intentionally non-production credentials stored in the demo SQL
+script. Do not reuse them in a real system.
 
-Create the ignored local configuration:
+### 3. Configure the database connection
+
+On Windows PowerShell:
 
 ```powershell
 Copy-Item config\db.properties.example config\db.properties
 ```
 
-Then update `config/db.properties` according to your local environment:
+Edit the ignored `config/db.properties` file:
 
 ```properties
 db.url=jdbc:sqlserver://localhost:1433;databaseName=QuanLyRapPhim;encrypt=true;trustServerCertificate=true
@@ -243,151 +122,80 @@ db.username=your_local_sql_server_username
 db.password=your_local_sql_server_password
 ```
 
-Do not commit `config/db.properties`. For another location, start Java with `-Dcinema.db.config=C:\path\to\db.properties`.
+Alternatively, set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. Environment
+variables take precedence over the local properties file. A different config
+path can be selected with the `cinema.db.config` Java system property.
 
-### 4. Import project into Eclipse
+### 4. Build and test
 
-Recommended IDE:
+On Windows:
 
-```text
-Eclipse IDE for Java Developers
+```powershell
+.\mvnw.cmd clean test
 ```
 
-Steps:
+On macOS or Linux:
 
-```text
-File -> Import -> Existing Maven Projects
-Select project root folder
-Finish
+```bash
+./mvnw clean test
 ```
 
-Eclipse Maven integration reads dependencies from `pom.xml`; no manual Java Build Path configuration is required.
+The expected result is six passing tests. Maven resolves iText, the SQL Server
+JDBC driver, JUnit, and H2 from Maven Central.
 
 ### 5. Run the application
 
-Run:
+Import the repository as an existing Maven project in Eclipse or IntelliJ, then
+run `src/gui/MainFrame.java`. The application validates the configured database
+connection before opening the welcome screen.
 
-```text
-src/gui/MainFrame.java
-```
+## Automated Tests
 
-The application opens the welcome screen. Click login and use one of the demo accounts.
-
-## Main Classes
-
-### Entity Layer
-
-| Class | Description |
+| Test class | Coverage |
 |---|---|
-| `Phim.java` | Movie entity |
-| `NhanVien.java` | Employee entity |
-| `SuatChieu.java` | Showtime entity |
-| `Ghe.java` | Seat entity |
-| `Phong.java` | Room entity |
-| `Ve.java` | Ticket entity |
-| `TaiKhoan.java` | Account entity |
+| `PhimDAOTest` | insert/read field preservation; update; normalized-name search; delete; missing ID |
+| `ThongKeDAOTest` | date-range revenue; ticket/status filtering; show count; occupancy; daily ordering; empty range |
 
-### DAO Layer
-
-| Class | Description |
-|---|---|
-| `PhimDAO.java` | Movie CRUD and search logic |
-| `NhanVienDAO.java` | Employee data access |
-| `SuatChieuDAO.java` | Showtime data access |
-| `GheDAO.java` | Seat data access |
-| `VeDAO.java` | Ticket data access |
-| `TaiKhoanDAO.java` | Login/account data access |
-| `ThongKeDAO.java` | Statistics queries |
-
-### GUI Layer
-
-| Class | Description |
-|---|---|
-| `MainFrame.java` | Application entry screen |
-| `SignIn.java` | Login screen |
-| `Menu.java` | Main navigation frame |
-| `FormPhim.java` | Movie management UI |
-| `FormSuatChieu.java` | Showtime management UI |
-| `FormVe.java` | Ticket selling UI |
-| `FormDanhSachVe.java` | Ticket list UI |
-| `FormNhanVien.java` | Employee management UI |
-| `FormThongKe.java` | Statistics UI |
-| `FormInVe.java` | Ticket/PDF output UI |
-| `SeatDialog.java` | Seat selection dialog |
+Each test creates an isolated H2 in-memory database in SQL Server compatibility
+mode. Production code continues to use the SQL Server connection configured by
+the user.
 
 ## Screenshots
 
-### Login Screen
+### Login
 
-![Login Screen](docs/screenshots/login_screen.png)
+![Login screen](docs/screenshots/login_screen.png)
 
 ### Movie Management
 
-![Movie Management](docs/screenshots/movie_management.png)
+![Movie management](docs/screenshots/movie_management.png)
 
-### Ticket Selling
+### Ticket Selling and Seat Selection
 
-![Ticket Selling](docs/screenshots/ticket_selling.png)
+![Ticket selling](docs/screenshots/ticket_selling.png)
 
-### Seat Selection
+![Seat selection](docs/screenshots/seat_selection.png)
 
-![Seat Selection](docs/screenshots/seat_selection.png)
+### Ticket Output and Statistics
 
-### Ticket Output
-
-![Ticket Output](docs/screenshots/ticket_pdf.png)
-
-### Statistics
+![Ticket PDF](docs/screenshots/ticket_pdf.png)
 
 ![Statistics](docs/screenshots/statistics.png)
 
-## GitHub Notes
+## Security and Limitations
 
-Before committing, do not include generated files such as:
-
-```text
-bin/
-*.class
-IN/
-*.pdf
-```
-
-Recommended `.gitignore` entries:
-
-```gitignore
-bin/
-target/
-out/
-*.class
-
-.metadata/
-.settings/
-.classpath
-.project
-
-.idea/
-*.iml
-.vscode/
-
-IN/
-*.pdf
-*.log
-
-.env
-*.properties
-```
-
-If this repository is public, make sure there are no real passwords, tokens, or private data in the code.
-
-Earlier revisions stored a local SQL Server credential in `ConnectDB.java`. The current source loads credentials from ignored local configuration or environment variables, but Git history may retain older values. Rotate any database password that has ever been committed.
-
-## Limitations
-
-- This is a course project, not a production cinema system.
-- Database credentials are configured locally.
-- Passwords in the demo SQL script are plain text and only intended for local testing.
-- The application is desktop-based and designed for staff-side usage only.
+- Real database credentials must remain in `config/db.properties` or environment
+  variables and must never be committed.
+- Earlier Git history contained a local SQL Server credential. Any password that
+  was previously committed should be considered exposed and rotated.
+- Demo account passwords in `data/ALL.sql` are plain text for coursework setup;
+  the authentication design is not suitable for production.
+- The application is a desktop course project and does not include production
+  concerns such as password hashing, authorization hardening, migrations,
+  connection pooling, or deployment automation.
 
 ## Acknowledgement
 
-This project was developed as a 4-member Java course project. My primary implementation responsibilities were movie management and statistics-related components, while I also reviewed and understood the remaining modules in the system.
+Developed by a four-member student team for the course topic "Quản lý bán vé tại
+1 rạp chiếu phim." The contribution statement above distinguishes my primary
+implementation work from the broader feature set delivered by the team.
