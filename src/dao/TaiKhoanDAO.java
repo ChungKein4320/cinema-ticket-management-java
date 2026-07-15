@@ -22,20 +22,13 @@ public class TaiKhoanDAO {
             AND [password] = ?
         """;
 
-        try {
-            Connection con = ConnectDB.getConnection();
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
 
-            if (con == null) {
-                System.out.println("NULL connection");
-                return null;
-            }
+            stmt.setString(1, tenDangNhap.trim());
+            stmt.setString(2, password.trim());
 
-            try (PreparedStatement stmt = con.prepareStatement(sql)) {
-
-                stmt.setString(1, tenDangNhap.trim());
-                stmt.setString(2, password.trim());
-
-                ResultSet rs = stmt.executeQuery();
+            try (ResultSet rs = stmt.executeQuery()) {
 
                 if (rs.next()) {
                     return rs.getString("vaiTro").trim();
@@ -54,27 +47,21 @@ public class TaiKhoanDAO {
 
         String sql = "SELECT * FROM TaiKhoan WHERE maTK = ?";
 
-        try {
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
 
-            Connection con = ConnectDB.getConnection();
+            stmt.setString(1, maTK);
 
-            if (con == null) return null;
+            try (ResultSet rs = stmt.executeQuery()) {
 
-            try (PreparedStatement stmt = con.prepareStatement(sql)) {
+                if (rs.next()) {
 
-                stmt.setString(1, maTK);
-
-                try (ResultSet rs = stmt.executeQuery()) {
-
-                    if (rs.next()) {
-
-                        return new TaiKhoan(
-                                rs.getString("maTK"),
-                                rs.getString("tenDangNhap"),
-                                rs.getString("password"),
-                                rs.getString("vaiTro")
-                        );
-                    }
+                    return new TaiKhoan(
+                            rs.getString("maTK"),
+                            rs.getString("tenDangNhap"),
+                            rs.getString("password"),
+                            rs.getString("vaiTro")
+                    );
                 }
             }
 
@@ -93,21 +80,15 @@ public class TaiKhoanDAO {
             VALUES (?, ?, ?, ?)
         """;
 
-        try {
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
 
-            Connection con = ConnectDB.getConnection();
+            stmt.setString(1, tk.getMaTK());
+            stmt.setString(2, tk.getTenDangNhap());
+            stmt.setString(3, tk.getPassword());
+            stmt.setString(4, tk.getVaiTro());
 
-            if (con == null) return false;
-
-            try (PreparedStatement stmt = con.prepareStatement(sql)) {
-
-                stmt.setString(1, tk.getMaTK());
-                stmt.setString(2, tk.getTenDangNhap());
-                stmt.setString(3, tk.getPassword());
-                stmt.setString(4, tk.getVaiTro());
-
-                return stmt.executeUpdate() > 0;
-            }
+            return stmt.executeUpdate() > 0;
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -125,19 +106,13 @@ public class TaiKhoanDAO {
             WHERE maTK = ?
         """;
 
-        try {
+        try (Connection con = ConnectDB.openConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
 
-            Connection con = ConnectDB.getConnection();
+            stmt.setString(1, matKhauMoi);
+            stmt.setString(2, maTK);
 
-            if (con == null) return false;
-
-            try (PreparedStatement stmt = con.prepareStatement(sql)) {
-
-                stmt.setString(1, matKhauMoi);
-                stmt.setString(2, maTK);
-
-                return stmt.executeUpdate() > 0;
-            }
+            return stmt.executeUpdate() > 0;
 
         } catch (Exception e) {
             e.printStackTrace();

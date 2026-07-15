@@ -21,8 +21,7 @@ public class GheDAO {
 	    List<Ghe> ds = new ArrayList<>();
 
 	    String sql = "SELECT * FROM Ghe WHERE maSuat = ? ORDER BY maGhe";
-	    Connection con = ConnectDB.getConnection();
-	    try (
+	    try (Connection con = ConnectDB.openConnection();
 	         PreparedStatement ps = con.prepareStatement(sql)) {
 
 	        ps.setString(1, maSuat);
@@ -52,51 +51,35 @@ public class GheDAO {
     // ===============================
     public boolean datNhieuGhe(List<String> dsGhe, String maSuatChieu) {
 
-        Connection con = null;
-        PreparedStatement ps = null;
-
         String sql = """
                 UPDATE Ghe
                 SET trangThai = 1
                 WHERE maGhe = ? AND maSuat = ?
                 """;
 
-        try {
-            con = ConnectDB.getConnection();
+        try (Connection con = ConnectDB.openConnection()) {
             con.setAutoCommit(false);
 
-            ps = con.prepareStatement(sql);
-
-            for (String maGhe : dsGhe) {
-                ps.setString(1, maGhe);
-                ps.setString(2, maSuatChieu);
-                ps.addBatch();
-            }
-
-            ps.executeBatch();
-            con.commit();
-
-            return true;
-
-        } catch (Exception e) {
-            e.printStackTrace();
-
-            try {
-                if (con != null) con.rollback();
-            } catch (SQLException ex) {
-                ex.printStackTrace();
-            }
-
-        } finally {
-            try {
-                if (ps != null) ps.close();
-                if (con != null) {
-                    con.setAutoCommit(true);
-                    con.close();
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                for (String maGhe : dsGhe) {
+                    ps.setString(1, maGhe);
+                    ps.setString(2, maSuatChieu);
+                    ps.addBatch();
                 }
+
+                ps.executeBatch();
+                con.commit();
+                return true;
             } catch (Exception e) {
+                try {
+                    con.rollback();
+                } catch (SQLException rollbackError) {
+                    rollbackError.printStackTrace();
+                }
                 e.printStackTrace();
             }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
         return false;
