@@ -87,6 +87,7 @@ SQL Server
 DAO Pattern
 iText PDF library
 Eclipse IDE
+Maven
 ```
 
 ## Project Structure
@@ -191,6 +192,25 @@ Copy the template to `config/db.properties` and enter credentials for your local
 You can instead provide `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` as environment variables. Environment variables take precedence over the local properties file.
 
 ## How to Run
+
+Maven is the preferred build path. This checkpoint keeps the legacy Eclipse metadata and `lib/` directory temporarily so the Maven migration can be verified before those files are removed.
+
+### Build with Maven
+
+Requirements:
+
+```text
+JDK 21 or newer
+Apache Maven 3.9 or newer
+```
+
+From the repository root:
+
+```powershell
+mvn clean compile
+```
+
+The `pom.xml` maps the existing `src/` directory as the Maven source root and resolves iText, Microsoft SQL Server JDBC, and SLF4J from Maven Central.
 
 ### 1. Clone the repository
 
