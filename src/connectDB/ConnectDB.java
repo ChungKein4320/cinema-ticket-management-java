@@ -33,23 +33,30 @@ public class ConnectDB {
         }
     }
 
+    public static Connection openConnection() throws SQLException {
+        Properties properties = loadLocalProperties();
+        String url = requiredSetting(properties, "db.url", "DB_URL");
+        String user = requiredSetting(properties, "db.username", "DB_USERNAME");
+        String password = requiredSetting(properties, "db.password", "DB_PASSWORD");
+
+        try {
+            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException(
+                "SQL Server JDBC driver was not found. Check the project dependencies.", e
+            );
+        }
+
+        return DriverManager.getConnection(url, user, password);
+    }
+
     public synchronized void connect() {
         try {
             if (con != null && !con.isClosed()) {
                 return;
             }
 
-            Properties properties = loadLocalProperties();
-            String url = requiredSetting(properties, "db.url", "DB_URL");
-            String user = requiredSetting(properties, "db.username", "DB_USERNAME");
-            String password = requiredSetting(properties, "db.password", "DB_PASSWORD");
-
-            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
-            con = DriverManager.getConnection(url, user, password);
-        } catch (ClassNotFoundException e) {
-            throw new IllegalStateException(
-                "SQL Server JDBC driver was not found. Check the project dependencies.", e
-            );
+            con = openConnection();
         } catch (SQLException e) {
             throw new IllegalStateException(
                 "Database connection failed. Check the local URL and credentials.", e

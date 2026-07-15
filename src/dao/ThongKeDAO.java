@@ -45,7 +45,7 @@ public class ThongKeDAO {
             WHERE sc.ngayChieu BETWEEN ? AND ?
             """;
 
-        try (Connection con = ConnectDB.getConnection()) {
+        try (Connection con = ConnectDB.openConnection()) {
             try (PreparedStatement ps = con.prepareStatement(sqlVe)) {
                 ps.setDate(1, tuNgay);
                 ps.setDate(2, denNgay);
@@ -101,7 +101,7 @@ public class ThongKeDAO {
             GROUP BY ngayDat
             ORDER BY ngayDat
             """;
-        try (Connection con = ConnectDB.getConnection();
+        try (Connection con = ConnectDB.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setDate(1, tuNgay);
             ps.setDate(2, denNgay);
@@ -146,7 +146,7 @@ public class ThongKeDAO {
             GROUP BY p.maPhim, p.tenPhim, p.theLoai
             ORDER BY doanhThu DESC
             """;
-        try (Connection con = ConnectDB.getConnection();
+        try (Connection con = ConnectDB.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setDate(1, tuNgay);
             ps.setDate(2, denNgay);
@@ -184,7 +184,7 @@ public class ThongKeDAO {
             GROUP BY nv.maNhanVien, nv.hoTen, nv.chucVu
             ORDER BY doanhThu DESC
             """;
-        try (Connection con = ConnectDB.getConnection();
+        try (Connection con = ConnectDB.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setDate(1, tuNgay);
             ps.setDate(2, denNgay);
@@ -226,7 +226,7 @@ public class ThongKeDAO {
             GROUP BY sc.maSuat, p.tenPhim, sc.ngayChieu
             ORDER BY tyLe DESC, sc.ngayChieu
             """;
-        try (Connection con = ConnectDB.getConnection();
+        try (Connection con = ConnectDB.openConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setDate(1, tuNgay);
             ps.setDate(2, denNgay);
