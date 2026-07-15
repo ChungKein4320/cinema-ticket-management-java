@@ -30,4 +30,5 @@ IN/
 
 # Local config / secrets
 *.properties
+!.mvn/wrapper/maven-wrapper.properties
 .env
