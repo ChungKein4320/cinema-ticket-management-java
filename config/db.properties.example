@@ -1,0 +1,5 @@
+# Copy this file to config/db.properties and replace the local values.
+# config/db.properties is ignored by Git and must never be committed.
+db.url=jdbc:sqlserver://localhost:1433;databaseName=QuanLyRapPhim;encrypt=true;trustServerCertificate=true
+db.username=replace_with_local_sql_server_username
+db.password=replace_with_local_sql_server_password

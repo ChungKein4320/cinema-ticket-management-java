@@ -171,10 +171,10 @@ These accounts are for local demo/testing only.
 
 ## Database Connection
 
-The database connection is configured in:
+The repository contains a safe configuration template:
 
 ```text
-src/connectDB/ConnectDB.java
+config/db.properties.example
 ```
 
 Default connection target:
@@ -186,9 +186,9 @@ encrypt=true;
 trustServerCertificate=true;
 ```
 
-Before running the application, make sure your local SQL Server username and password match the configuration in `ConnectDB.java`.
+Copy the template to `config/db.properties` and enter credentials for your local SQL Server. The real file is excluded by `.gitignore`.
 
-For a public GitHub repository, do not commit real database credentials. Use local testing credentials only.
+You can instead provide `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` as environment variables. Environment variables take precedence over the local properties file.
 
 ## How to Run
 
@@ -211,22 +211,21 @@ This creates the `QuanLyRapPhim` database and inserts demo records.
 
 ### 3. Configure database connection
 
-Open:
+Create the ignored local configuration:
 
-```text
-src/connectDB/ConnectDB.java
+```powershell
+Copy-Item config\db.properties.example config\db.properties
 ```
 
-Update the SQL Server username and password according to your local environment.
+Then update `config/db.properties` according to your local environment:
 
-Example:
-
-```java
-String user = "sa";
-String pass = "your_local_password";
+```properties
+db.url=jdbc:sqlserver://localhost:1433;databaseName=QuanLyRapPhim;encrypt=true;trustServerCertificate=true
+db.username=your_local_sql_server_username
+db.password=your_local_sql_server_password
 ```
 
-Do not commit real credentials.
+Do not commit `config/db.properties`. For another location, start Java with `-Dcinema.db.config=C:\path\to\db.properties`.
 
 ### 4. Import project into Eclipse
 
@@ -361,6 +360,8 @@ IN/
 ```
 
 If this repository is public, make sure there are no real passwords, tokens, or private data in the code.
+
+Earlier revisions stored a local SQL Server credential in `ConnectDB.java`. The current source loads credentials from ignored local configuration or environment variables, but Git history may retain older values. Rotate any database password that has ever been committed.
 
 ## Limitations
 

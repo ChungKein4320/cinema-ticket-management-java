@@ -1,72 +1,114 @@
 package connectDB;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Properties;
 
 public class ConnectDB {
 
+    private static final String DEFAULT_CONFIG_PATH = "config/db.properties";
+    private static final String CONFIG_PATH_PROPERTY = "cinema.db.config";
+
     private static Connection con = null;
-    private static ConnectDB instance = new ConnectDB();
+    private static final ConnectDB INSTANCE = new ConnectDB();
 
     public static ConnectDB getInstance() {
-        return instance;
+        return INSTANCE;
     }
 
-    // =========================
-    // TỰ ĐỘNG CONNECT NẾU NULL
-    // =========================
     public static Connection getConnection() {
-
         try {
             if (con == null || con.isClosed()) {
                 getInstance().connect();
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return con;
-    }
-
-    // =========================
-    // CONNECT
-    // =========================
-    public void connect() {
-
-        String url =
-            "jdbc:sqlserver://localhost:1433;"
-          + "databaseName=QuanLyRapPhim;"
-          + "encrypt=true;"
-          + "trustServerCertificate=true";
-
-        String user = "sa";
-        String pass = "sapassword";
-
-        try {
-            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
-
-            con = DriverManager.getConnection(url, user, pass);
-
-            System.out.println("Kết nối DB thành công!");
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Kết nối DB thất bại!");
+            return con;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not inspect the database connection", e);
         }
     }
 
-    // =========================
-    // DISCONNECT
-    // =========================
-    public void disconnect() {
-
+    public synchronized void connect() {
         try {
             if (con != null && !con.isClosed()) {
-                con.close();
-                con = null;
+                return;
             }
-        } catch (Exception e) {
-            e.printStackTrace();
+
+            Properties properties = loadLocalProperties();
+            String url = requiredSetting(properties, "db.url", "DB_URL");
+            String user = requiredSetting(properties, "db.username", "DB_USERNAME");
+            String password = requiredSetting(properties, "db.password", "DB_PASSWORD");
+
+            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+            con = DriverManager.getConnection(url, user, password);
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException(
+                "SQL Server JDBC driver was not found. Check the project dependencies.", e
+            );
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                "Database connection failed. Check the local URL and credentials.", e
+            );
+        }
+    }
+
+    private static Properties loadLocalProperties() {
+        Properties properties = new Properties();
+        Path configPath = Paths.get(
+            System.getProperty(CONFIG_PATH_PROPERTY, DEFAULT_CONFIG_PATH)
+        );
+
+        if (!Files.isRegularFile(configPath)) {
+            return properties;
+        }
+
+        try (InputStream input = Files.newInputStream(configPath)) {
+            properties.load(input);
+            return properties;
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                "Could not read database config: " + configPath.toAbsolutePath(), e
+            );
+        }
+    }
+
+    private static String requiredSetting(
+        Properties properties,
+        String propertyName,
+        String environmentName
+    ) {
+        String environmentValue = System.getenv(environmentName);
+        String value = environmentValue != null
+            ? environmentValue
+            : properties.getProperty(propertyName);
+
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalStateException(
+                "Missing database setting " + propertyName
+                + ". Copy config/db.properties.example to config/db.properties "
+                + "or set " + environmentName + "."
+            );
+        }
+        return value.trim();
+    }
+
+    public synchronized void disconnect() {
+        if (con == null) {
+            return;
+        }
+
+        try {
+            if (!con.isClosed()) {
+                con.close();
+            }
+            con = null;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not close the database connection", e);
         }
     }
 }
